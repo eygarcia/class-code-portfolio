@@ -877,6 +877,11 @@
     const GITHUB_USER = 'eygarcia';
     const API_URL = `https://api.github.com/users/${GITHUB_USER}/repos?per_page=100&sort=updated`;
 
+    // Standalone projects hosted within this portfolio (rather than separate repositories).
+    const PORTFOLIO_PROJECTS = [
+      {name:'moorpark-ge-navigator',description:'Explore 380 Moorpark College general education courses, match personal interests, quickly look up official catalog descriptions, and draft a counselor discussion plan for Local GE or Cal-GETC.',html_url:'https://github.com/eygarcia/class-code-portfolio/blob/main/moorpark-ge-navigator/index.html',homepage:'https://eygarcia.github.io/class-code-portfolio/moorpark-ge-navigator/',language:'HTML',has_pages:false,fork:false,archived:false,updated_at:'2026-12-09T00:00:00Z'}
+    ];
+
     // Local snapshot: ensures the page remains useful if GitHub's public API is unavailable.
     const FALLBACK_REPOS = [
       {name:'Wireless_Response_Unit',description:'A 30-mission wireless networking NOC simulation for community college students studying CompTIA Network+ concepts.',html_url:'https://github.com/eygarcia/Wireless_Response_Unit',homepage:null,language:'HTML',has_pages:true,fork:false,archived:false,updated_at:'2026-10-06T03:10:21Z'},
@@ -898,6 +903,7 @@
     ];
 
     const DETAILS = {
+      'moorpark-ge-navigator': {title:'Moorpark College GE Navigator', category:'Educational Tools'},
       'Wireless_Response_Unit': {title:'Wireless Response Unit', category:'Networking'},
       'Wireless_Response_Unit': {title:'Wireless Response Unit', category:'Networking'},
       'youtube_video_filter': {title:'YouTube Video Finder & Filter', category:'Educational Tools'},
@@ -918,7 +924,7 @@
 
     const SHOWCASE_EXCLUDE = new Set(['eygarcia', 'desktop-tutorial', 'class-code-portfolio']);
     const categories = ['All', 'Educational Tools', 'Cybersecurity', 'Networking', 'Cloud & AI', 'Simulations', 'IT Fundamentals'];
-    const state = { repos: FALLBACK_REPOS, category: 'All', query: '', sort: 'updated' };
+    const state = { repos: [...PORTFOLIO_PROJECTS, ...FALLBACK_REPOS], category: 'All', query: '', sort: 'updated' };
 
     const grid = document.getElementById('projectGrid');
     const filters = document.getElementById('filters');
@@ -1057,7 +1063,7 @@
         if (!response.ok) throw new Error(`GitHub returned ${response.status}`);
         const data = await response.json();
         if (!Array.isArray(data)) throw new Error('Unexpected GitHub response');
-        state.repos = data.filter(repo => !repo.private && !repo.disabled);
+        state.repos = [...PORTFOLIO_PROJECTS, ...data.filter(repo => !repo.private && !repo.disabled && !PORTFOLIO_PROJECTS.some(project => project.name === repo.name))];
         syncStatus.classList.add('online');
         syncStatus.lastElementChild.textContent = 'Live data from GitHub';
         updateStats();
