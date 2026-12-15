@@ -1,19 +1,23 @@
-# TCP/IP Challenge Lab prompt addendum
+# Project Addendum — TCP/IP Challenge Lab v5
 
-Paste this after the [Reusable Educational App Prompt](Reusable-Educational-App-Prompt.md). Attach the current HTML when revising it. Include the TCP/IP handout when changing the lab content.
+Paste this addendum after the [Reusable Educational App Prompt](Reusable-Educational-App-Prompt.md). The base prompt applies to other classroom apps, while this addendum records the TCP/IP lab requirements developed through the original request and subsequent revisions.
 
-- **Audience and objectives.** Introductory Moorpark College networking and cybersecurity students choose a diagnostic tool, interpret evidence, narrow the fault domain, and explain the next troubleshooting step.
-- **Persona and sources.** Use Student Intern Engineer @ Moorpark College as the lab guide. Build on the supplied TCP/IP handout and current application.
-- **Activity design.** Provide 12 help-desk tickets with Windows and macOS command options, simulated output, and evidence-based questions. Require a student to inspect at least one output before answering. Cover host and interface configuration, ipconfig /all, DHCP release and renewal, ARP, IPv4 and IPv6 ping, DNS and CNAMEs, traceroute, routing, port tests, listening sockets, and HTTPS. Include a detailed Study Guide and four optional home exercises with download-ready notes. Keep DHCP release in the simulator.
-- **Assessment.** Award 2 points per solved ticket, up to 24. Give a hint on a miss and allow an immediate full-credit retry with the output visible. Show the solution and fault domain after a correct answer. Finish when all 12 tickets are solved.
-- **Feedback.** Use varied coworker-style encouragement after correct diagnoses. Examples include “What a great solution,” “That was a challenging problem,” and “Your coworkers are glad you’re helping out.” Append a progress-specific message directly after the tickets-solved count in both the active session and the completion report.
-- **Evidence and state.** Ask for the student’s Canvas name. Save progress and notes locally where available. Track approximate active time, pause when hidden or idle, and stop at completion. Show the student's name, completion status, score, tickets solved with encouragement, active time, and the finish timestamp with the local time zone together for screenshot submission in Canvas.
-- **Delivery and verification.** Return offline HTML and a GitHub Pages ZIP with Canvas setup and assignment instructions. Retain compatible saved progress when updating. Test both OS paths, retries, single credit, timer, resume, and feedback placement. Check the Canvas embed in Student View when available.
+> **App, audience, and persona.** Build **TCP/IP Challenge Lab** for introductory networking and cybersecurity students at Moorpark College. Use **Student Intern Engineer @ Moorpark College** as the lab guide's voice and attribution. Use the supplied *Using TCP_IP Tools in Windows* handout and the current HTML as source material.
+>
+> **Learning objective.** Put students in the role of a help-desk technician. For each ticket, have them choose a diagnostic tool, interpret the output, identify the likely fault domain, and choose a reasonable next step. Teach when to use a command, what its output tells you, and how it narrows the problem.
+>
+> **Activities and tools.** Create 12 realistic help-desk tickets with Windows and macOS command examples and simulated output. Cover host and interface configuration, `ipconfig /all`, DHCP release and renewal, ARP, common ping options, IPv4 and IPv6, DNS lookups and CNAMEs, traceroute, routing tables, TCP port checks, listening sockets, and HTTPS. Require students to inspect at least one diagnostic output before answering. Include a detailed **Study Guide** and four optional at-home exercises with downloadable observation notes. Keep DHCP release in the simulator.
+>
+> **Scoring and immediate retries.** Award **2 points per solved ticket**, up to **24 points**. On a miss, show a diagnostic hint, leave the output visible, and offer an immediate full-credit retry. Award credit once per ticket. After a correct answer, show the worked solution and explain the fault domain. Complete the lab after all 12 tickets are solved.
+>
+> **Encouragement and celebrations.** Give varied coworker-style feedback after correct answers, such as “What a great solution!” or “Your coworkers are glad you're helping out.” Append an encouraging sentence directly after the tickets-solved count in both the active lab and the completion report. Trigger silent fireworks at each multiple of three consecutive first-try solutions and a larger celebration at completion. A wrong answer resets the streak. A correct retry still earns both points. Save the streak across reloads, avoid replaying completed celebrations, and show a static banner for reduced-motion users.
+>
+> **Progress, time, and Canvas evidence.** Ask students to enter the name they use in Canvas. Save progress, worksheet notes, streak, and approximate active time locally where browser storage is available. Pause timing when the tab is hidden or idle and stop when the final ticket is solved. Show **Lab complete**, student name, score out of 24, tickets solved with encouragement, and active time in one screenshot-ready panel. Include the finish date, time to the second, and local time zone. Preserve the original finish timestamp when a completed attempt is reopened. Students upload a screenshot of the panel to Canvas.
+>
+> **Delivery and verification.** Return standalone HTML that runs locally, a GitHub Pages-ready ZIP, and instructor setup instructions for Canvas. Verify both OS paths, immediate retries, single credit per ticket, streak resets, saved progress, and the timestamp after reopening. Check the Canvas embed in Student View when available. When revising the lab, preserve compatible saved progress and the current deployment URL.
 
-## Example revision request
+## Next revision
 
-> Apply the base prompt and TCP/IP addendum to the attached HTML. For this version, add four new comments that acknowledge evidence collection. Keep the existing tickets, scoring, and screenshot workflow. Return the revised standalone HTML and GitHub Pages package.
+Attach the current HTML, paste the reusable prompt and this addendum, then add a short section describing only the requested changes.
 
-### Celebration behavior
-
-Play a brief, silent fireworks animation at each multiple of three consecutive first-try correct diagnoses and on completion. A miss resets the streak. A correct retry earns normal points without adding to the streak. Keep the streak across reloads, avoid replaying old celebrations on resume, and show a static banner for reduced-motion users.
+> **Changes for v6:** [Describe exactly what students or instructors should be able to do.]
