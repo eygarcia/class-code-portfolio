@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TCP/IP Challenge Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1221;--panel:#131f33;--line:#31415b;--text:#eef4ff;--muted:#bac9df;--accent:#75efd4;--blue:#adc7ff;--warn:#ffdb93}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#162c47,transparent 60%),var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif}header,main,footer{width:min(1120px,calc(100% - 2rem));margin:auto}header{padding:2.4rem 0 1.4rem;border-bottom:1px solid var(--line)}h1,h2,h3,p{margin:0 0 .65rem}h1{font-size:clamp(2rem,6vw,3.6rem);line-height:1.07;letter-spacing:-.05em}h2{line-height:1.2}p,.muted{color:var(--muted)}main{padding:1.2rem 0 2rem}footer{padding:.7rem 0 2rem;border-top:1px solid var(--line);font-size:.9rem;color:var(--muted)}.mark,.tag{color:var(--accent);font:700 .8rem/1.3 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}.card{padding:clamp(1rem,3vw,1.6rem);border:1px solid var(--line);background:var(--panel);border-radius:16px;margin-bottom:1rem}.entry{max-width:640px}.row{display:flex;gap:.65rem;align-items:center;flex-wrap:wrap}.spread{justify-content:space-between}.grid{display:grid;grid-template-columns:minmax(210px, .75fr) minmax(0,2fr);gap:1rem}.case-list{display:grid;gap:.35rem}.case-list button{text-align:left}.case-list button[aria-current]{border-color:var(--accent);color:var(--accent);background:#112b33}button,input,select,textarea{font:inherit}button{cursor:pointer;padding:.55rem .8rem;border:1px solid var(--line);border-radius:8px;color:var(--text);background:#1b2b45}button:hover:not(:disabled){border-color:var(--blue)}button:disabled{opacity:.55;cursor:default}button.primary,button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#101c26;font-weight:700}input:not([type=radio]),select,textarea{width:100%;background:#0a1627;border:1px solid var(--line);border-radius:8px;padding:.6rem;color:var(--text)}label.field{display:block;margin:.7rem 0 .9rem;font-weight:650}label.field input,label.field select,label.field textarea{display:block;margin-top:.35rem}textarea{min-height:6rem;resize:vertical}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--warn);outline-offset:3px}progress{width:100%;accent-color:var(--accent)}.points{font-size:1.35rem;font-weight:750;color:var(--accent)}.probe{display:grid;gap:.15rem;text-align:left;width:100%;margin:.35rem 0;overflow-wrap:anywhere}.probe code,pre{font: .88rem/1.5 ui-monospace,monospace;color:#b7f9e8}pre{background:#080f1c;border:1px solid var(--line);border-radius:10px;padding:.8rem;white-space:pre-wrap;overflow-wrap:anywhere}fieldset{margin:1rem 0;border:1px solid var(--line);border-radius:10px;padding:.75rem}legend{font-weight:700}.option{display:flex;gap:.55rem;align-items:baseline;margin:.35rem 0;padding:.4rem;background:#192842;border-radius:7px}.feedback{margin:.8rem 0 0;padding:.85rem;border-left:4px solid var(--accent);background:#0e2930}.incorrect{border-color:var(--warn);background:#302919}.notice{color:var(--warn)}.report{max-width:840px;margin-inline:auto}.report h2{font-size:clamp(1.6rem,4vw,2.5rem)}.report .points{font-size:clamp(2.3rem,7vw,4.5rem);line-height:1.1}.student{overflow-wrap:anywhere}summary{cursor:pointer;font-weight:700}.skip{position:absolute;left:-1000px}.skip:focus{left:1rem;top:1rem;background:#111;color:white;padding:.5rem;z-index:2}[hidden]{display:none!important}
+@media(max-width:730px){.grid{grid-template-columns:1fr}.case-list{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){.case-list{grid-template-columns:1fr}}@media print{body,.card{background:white;color:black}header,footer,nav,button,.toolbar,.skip{display:none!important}main{width:100%}.report,.card{border:1px solid #777}.report p,.report .points,.tag{color:black}}
+
+.celebration{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden}
+.celebration-message{position:absolute;top:clamp(.65rem,7vh,4rem);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 2rem);padding:.65rem 1rem;border:1px solid var(--accent);border-radius:12px;background:#0d2434;color:var(--text);text-align:center;font-weight:750}
+.spark{position:absolute;left:var(--x);top:var(--y);width:.42rem;height:.42rem;border-radius:50%;background:var(--color);animation:burst 1050ms ease-out var(--delay) both}
+@keyframes burst{0%{opacity:0;transform:translate(0,0) scale(.35)}14%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.25)}}
+@media(prefers-reduced-motion:reduce){.spark{display:none}}
+@media print{.celebration{display:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to lab</a>
+<header><p class="mark">Networking • Help desk practicum</p><h1>TCP/IP Challenge Lab</h1><p>Run a diagnostic. Read the evidence. Decide where the fault belongs.</p></header>
+<main id="main">
+<section id="entry" class="card entry">
+<h2 id="entry-title">Start your lab</h2><p>Work through 12 help-desk tickets worth 2 points each. If you miss a question, retry it immediately for full credit. The Study Guide and at-home exercises are available inside the lab.</p>
+<form id="signup">
+<label class="field">Name for your completion screenshot<input id="name" required maxlength="80" autocomplete="name"></label>
+<label class="field">Command platform<select id="platform"><option value="win">Windows</option><option value="mac">macOS</option></select></label>
+<button class="primary">Enter challenge lab</button> <button id="resume" type="button" hidden>Resume saved lab</button>
+</form>
+<p class="muted" style="margin-top:1rem">Your name and progress stay in this browser when storage is available. Capture the final score screen and upload it to your Canvas assignment.</p>
+</section>
+<section id="work" hidden>
+<div class="card toolbar">
+<div class="row spread"><div><div class="tag">Student Intern Engineer @ Moorpark College</div><strong id="identity" class="student"></strong></div><div class="points" id="score"></div></div>
+<progress id="progress" value="0" max="12" aria-label="Tickets answered"></progress><p id="progressLabel"></p>
+<nav class="row" aria-label="Lab sections"><button id="labTab">Challenge tickets</button><button id="studyTab">Study Guide</button><button id="homeTab">At-home practice</button><button id="reportTab">Score &amp; screenshot</button><button id="switchPlatform"></button></nav>
+</div>
+<div id="lab" class="grid">
+<aside class="card"><h2>Tickets</h2><div id="caseList" class="case-list"></div></aside>
+<section class="card" aria-labelledby="ticketTitle">
+<p class="tag" id="ticketNumber"></p><h2 id="ticketTitle" tabindex="-1"></h2><p id="ticket"></p>
+<h3>Simulated diagnostic console</h3><p>Select a command to examine ticket evidence. Outputs are abbreviated teaching samples.</p>
+<div id="probes"></div><pre id="output" aria-live="polite" tabindex="0"></pre>
+<form id="answerForm"><fieldset id="question"><legend id="ask"></legend><div id="options"></div></fieldset><div class="row"><button class="primary" id="submitAnswer">Submit diagnosis</button><button type="button" id="retry" hidden>Retry this question</button><button type="button" id="next">Next ticket</button></div></form>
+<div id="feedback" class="feedback" role="status" hidden></div>
+</section></div>
+<section id="study" hidden>
+<div class="card"><p class="tag">Student Intern Engineer @ Moorpark College</p><h2 tabindex="-1">Study Guide</h2>
+<p>When I take a help-desk ticket, I start with the affected device and its active interface. Then I test the local gateway, an approved destination by IP, DNS resolution, and the application’s port. I compare results with a known-good device when available and record the evidence before changing settings.</p>
+<p>Targets such as <code>192.0.2.25</code> and <code>portal.example.test</code> are fictional lab examples. Use the At-home practice tab for live exercises.</p>
+<div class="row study-links" aria-label="Study topics">
+<button data-topic="sg-host">Host &amp; IP</button><button data-topic="sg-dhcp">DHCP</button><button data-topic="sg-arp">ARP</button><button data-topic="sg-ping">Ping</button><button data-topic="sg-dns">DNS</button><button data-topic="sg-path">Traceroute &amp; routes</button><button data-topic="sg-tcp">TCP &amp; HTTPS</button>
+</div></div>
+<article id="sg-host" class="card"><h3 tabindex="-1">Identify the host and active interface</h3>
+<pre>Windows Command Prompt
+hostname
+ipconfig
+ipconfig /all
+ipconfig /?
+
+macOS Terminal
+hostname
+networksetup -listallhardwareports
+networksetup -getinfo "Wi-Fi"
+ifconfig
+scutil --dns
+man ifconfig</pre>
+<p><strong>Use it when</strong> a screenshot might belong to the wrong laptop, a workstation has both Wi-Fi and Ethernet, or the user just connected to a VPN.</p>
+<p><strong>Read the output.</strong> Match the hostname and active interface. Compare IPv4 or IPv6 address, subnet mask or prefix, default gateway, and DNS servers. Windows <code>/all</code> adds details such as DHCP status, lease information when present, and the physical address. On macOS, <code>ifconfig</code> shows interface addresses and flags, <code>networksetup</code> shows service configuration, and <code>scutil --dns</code> shows resolver configuration, including scoped resolvers.</p>
+<p><strong>Fault domain.</strong> An unexpected address, prefix, or router supports investigating host settings or provisioning. Check which interface carries the affected traffic before interpreting the output.</p></article>
+<article id="sg-dhcp" class="card"><h3 tabindex="-1">Inspect, release, and renew a DHCP lease</h3>
+<pre>Windows Command Prompt
+ipconfig /all
+ipconfig /renew "Wi-Fi"
+ipconfig /release "Wi-Fi"
+
+macOS
+System Settings → Network → active service → Details → TCP/IP → Renew DHCP Lease</pre>
+<p><strong>Use it when</strong> a DHCP-enabled client moves to a new network or has an unusable lease. A <code>169.254.x.x</code> address with no usable IPv4 gateway points toward IPv4 address assignment. Check association and network selection, then investigate DHCP service or the path to it.</p>
+<p><strong>Read the output.</strong> Compare the address, mask, gateway, and DNS before and after renewal. A successful renewal can return the same IP. Windows <code>/release</code> discards the lease and can interrupt connectivity. Use the active adapter’s actual name. Omitting the name broadens the operation to applicable adapters. Try release in the simulator. The Mac workflow uses lease renewal through System Settings.</p>
+<p><strong>Fault domain.</strong> A valid lease with no correct router can point to provisioning. A static interface requires its own configuration review. <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig">Microsoft ipconfig</a> · <a href="https://support.apple.com/en-us/guide/mac-help/mchlp1545/mac">Apple lease renewal</a></p></article>
+<article id="sg-arp" class="card"><h3 tabindex="-1">Check the local IPv4 next hop with ARP</h3>
+<pre>Windows and macOS: arp -a
+Alternative on Windows: arp -g</pre>
+<p><strong>Use it when</strong> the workstation cannot reach its local IPv4 gateway. Generate a small ping to the gateway and inspect the cache again.</p>
+<p><strong>Read the output.</strong> A complete entry maps a local IPv4 address to a MAC address. An unresolved entry or repeated absence after probing supports checking link, VLAN, and gateway availability. Cache entries can age out, and a learned MAC alone does not establish that the gateway forwards traffic.</p>
+<p><strong>Fault domain.</strong> ARP concerns the local IPv4 segment. For a remote destination, inspect the local next hop. IPv6 uses Neighbor Discovery.</p></article>
+<article id="sg-ping" class="card"><h3 tabindex="-1">Test reachability, loss, latency, and packet size</h3>
+<pre>Windows                                macOS
+ping /n 4 192.0.2.25                    ping -c 4 192.0.2.25
+ping /n 10 /w 1000 192.0.2.25          ping -c 10 -W 1000 192.0.2.25
+ping /t 192.0.2.25                      ping 192.0.2.25
+ping /4 /n 4 portal.example.test        ping -c 4 192.0.2.25
+ping /6 /n 4 portal.example.test        ping6 -c 4 portal.example.test
+ping /4 /n 4 /f /l 1472 192.0.2.25     ping -D -c 4 -s 1472 192.0.2.25</pre>
+<p><strong>Use it when</strong> you need a quick ICMP reachability check, a bounded sample of packet loss and round-trip time, or a comparison of IPv4, IPv6, and packet sizes. Stop continuous ping with Ctrl+C. The timeout examples use milliseconds on these platforms.</p>
+<p><strong>Read the output.</strong> Echo replies show an ICMP round trip. A hostname printed with a resolved IP shows the name lookup succeeded for that probe. If replies time out, compare with a local gateway and a TCP check. A firewall can filter echo while letting HTTPS through.</p>
+<p><strong>Fault domain.</strong> If small IPv4 probes pass and larger Don't Fragment probes report fragmentation needed, investigate path MTU or tunnel overhead. With ordinary IPv4 and ICMP headers, a 1472-byte payload produces a 1500-byte IP packet. Use a known working family as a comparison when a dual-stack host behaves differently over IPv4 and IPv6. <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ping">Microsoft ping</a></p></article>
+<article id="sg-dns" class="card"><h3 tabindex="-1">Test DNS and interpret aliases</h3>
+<pre>Windows
+nslookup portal.example.test
+nslookup portal.example.test 192.168.20.54
+nslookup -type=CNAME www.example.test
+
+macOS
+dig portal.example.test A
+dig @192.168.20.54 portal.example.test AAAA
+dig www.example.test CNAME</pre>
+<p><strong>Use it when</strong> an approved numeric target responds but users cannot reach the service by name, or when the output shows a different hostname than expected. <code>A</code> gives IPv4 addresses, <code>AAAA</code> gives IPv6 addresses, and <code>CNAME</code> identifies a DNS alias.</p>
+<p><strong>Read the output.</strong> Check the resolver queried, response status, answer, and record type. <code>NXDOMAIN</code> means the resolver reported the queried name does not exist. A timeout indicates no response arrived for that query. <code>NOERROR</code> can also appear with no record of the requested type. Compare against an appropriate authorized resolver. Application resolution can differ because of caches, VPN or scoped DNS settings, or browser DNS behavior.</p>
+<p><strong>Fault domain.</strong> Numeric connectivity and a successful reference DNS query narrow the problem to the configured resolver or its path. A CNAME identifies aliasing at the DNS layer. Use an HTTP client to check for HTTP redirects.</p></article>
+<article id="sg-path" class="card"><h3 tabindex="-1">Trace the path and inspect routing decisions</h3>
+<pre>Windows
+tracert /d /h 8 /w 500 192.0.2.25
+route print -4
+
+macOS
+traceroute -n -m 8 -w 1 192.0.2.25
+netstat -rn -f inet
+route -n get 192.0.2.25</pre>
+<p><strong>Use it when</strong> a destination is slow, a trace shows a silent hop, or a VPN appears to take traffic away from the Wi-Fi default route. <code>/d</code> and <code>-n</code> skip hostname lookups in the trace. <code>/h</code> and <code>-m</code> bound the hop count. The Windows trace timeout is in milliseconds and the Mac example uses seconds.</p>
+<p><strong>Read the output.</strong> Tracing elicits responses as the hop limit increases. Windows generally uses ICMP echo, while macOS traceroute generally defaults to UDP. Asterisks mark probes that received no reply in time. Look at later hops and the actual destination before treating a silent hop as a forwarding problem.</p>
+<p><strong>Fault domain.</strong> Inspect the destination prefix, next hop, and interface. A matching <code>/24</code> is more specific than <code>/0</code>. If the VPN supplies that <code>/24</code>, it can carry traffic for that prefix while Wi-Fi handles other traffic.</p></article>
+<article id="sg-tcp" class="card"><h3 tabindex="-1">Separate TCP listeners, port reachability, and HTTPS</h3>
+<pre>Windows PowerShell
+Test-NetConnection 192.0.2.25 -Port 443
+netstat -ano
+curl.exe -I --max-time 10 https://www.weather.gov/
+
+macOS Terminal
+nc -vz -G 3 192.0.2.25 443
+netstat -an -p tcp
+curl -I --max-time 10 https://www.weather.gov/</pre>
+<p><strong>Use it when</strong> ping responds but a web page fails. A TCP test checks whether a connection opens to the selected port. Run <code>netstat</code> on the system whose sockets you are investigating. Windows <code>-a</code> includes listeners, <code>-n</code> shows numeric addresses and ports, and <code>-o</code> adds the PID. The Mac example limits output to TCP.</p>
+<p><strong>Read the output.</strong> A listener on <code>127.0.0.1:443</code> accepts local IPv4 connections. A refusal can come from an absent listener or a rejecting policy. A timeout supports checking the path and filtering. <code>curl -I</code> requests HTTP headers using HEAD. An HTTP response confirms an application-layer reply, even if the server returns a redirect or refuses HEAD.</p>
+<p><strong>Fault domain.</strong> An open TCP port shifts investigation toward TLS, HTTP, or the application. A loopback-only listener on the server supports investigating its service binding. <a href="https://learn.microsoft.com/windows-server/administration/windows-commands/netstat">Microsoft netstat</a></p></article>
+</section>
+<section id="home" hidden>
+<div class="card"><h2 tabindex="-1">At-home practice</h2><p>Run the commands in Windows Command Prompt or macOS Terminal. Your network will produce different results. Use your own equipment and the listed public example. DHCP release and renewal are covered in the simulator.</p><p>The worksheet saves observations locally. It does not change the challenge score. Avoid recording IP or MAC addresses, hostnames, or other household information.</p><button id="downloadNotes">Download practice notes</button></div><div id="homeCards"></div>
+</section>
+<section id="report" class="card report" hidden>
+<p class="tag">TCP/IP Challenge Lab</p><h2 tabindex="-1" id="reportTitle"></h2><p class="student" id="reportName"></p><p class="points" id="reportScore"></p><p id="reportDetails"></p><p id="reportUsage"></p><p id="reportTime" hidden><strong>Finished at</strong> <time id="finishedTimestamp"></time></p>
+<p id="capture" class="feedback"></p>
+<div class="row toolbar"><button id="printReport">Print score</button><button id="reset">Start a new attempt</button></div>
+</section>
+</section></main>
+<footer>TCP/IP Challenge Lab · Student Intern Engineer @ Moorpark College</footer>
+<div id="celebration" class="celebration" hidden></div>
+<script>
+"use strict";
+const cases = [
+{
+ title:"Wi-Fi connected, internet unavailable", domain:"DHCP", ticket:"A laptop joined the office Wi-Fi. It can see the network name but cannot open any external page.",
+ probes:[
+ ["Basic address settings","ipconfig","ifconfig en0","IPv4 address: 169.254.42.17\nSubnet mask: 255.255.0.0\nDefault IPv4 gateway: (none)"],
+ ["Full adapter and lease details","ipconfig /all","networksetup -getinfo Wi-Fi","Configuration: DHCP\nIPv4 address: 169.254.42.17 (link-local)\nRouter: none\nCurrent DHCP lease: none"]],
+ ask:"Which fault domain should you investigate first?", right:"IPv4 address assignment and the DHCP path", wrong:["The public website certificate","The remote web server's default route"],
+ why:"A 169.254/16 IPv4 address is link-local. Together with DHCP enabled and no usable lease or gateway, it points to IPv4 address assignment. Check association, correct network/VLAN and DHCP availability."
+},
+{
+ title:"Release or renew?", domain:"DHCP recovery", ticket:"A laptop has moved to another training network. A valid DHCP lease is now available. The user is ready for a recovery test.",
+ lease:true,
+ probes:[
+ ["Inspect current IPv4 details","ipconfig /all","networksetup -getinfo Wi-Fi","DHCP enabled: Yes\nIPv4 address: 192.168.10.24\nCurrent lease: old training network"],
+ ["Release practice lease","ipconfig /release \"Wi-Fi\"","No direct release equivalent used here","IPv4 lease released. The simulated adapter has no usable IPv4 address."],
+ ["Renew practice lease","ipconfig /renew \"Wi-Fi\"","System Settings → Network → Wi-Fi → Details → TCP/IP → Renew DHCP Lease","IPv4 address: 192.168.20.24\nSubnet mask: 255.255.255.0\nDefault gateway: 192.168.20.1\nDHCP lease obtained."]],
+ ask:"What is the best first recovery action when the current adapter should use DHCP?", right:"Renew the active adapter’s lease and verify the resulting address and gateway", wrong:["Release every adapter and end the troubleshooting session","Hard-code the old network’s address"],
+ why:"Renewal requests updated DHCP settings. Windows release discards the lease and can interrupt connectivity. Practice release in the simulation. On macOS use Renew DHCP Lease for the active service."
+},
+{
+ title:"The gateway disappears", domain:"Local link", ticket:"A workstation can no longer reach its IPv4 gateway after a switch-port change. The gateway address is on the local subnet.",
+ probes:[
+ ["Ping the gateway four times","ping /n 4 192.168.20.1","ping -c 4 192.168.20.1","4 probes sent, 0 replies. ICMP result alone is inconclusive."],
+ ["Inspect IPv4 neighbor cache","arp -a  (or arp -g)","arp -a","Gateway 192.168.20.1: unresolved (no usable cache entry after probes)\nOther learned neighbors present."]],
+ ask:"What should the help desk check next?", right:"Check the local switch port, VLAN and gateway’s Layer 2 presence", wrong:["Rotate the public DNS server’s certificate","Escalate directly to the remote application vendor"],
+ why:"ARP resolves local IPv4 next-hop addresses to link-layer addresses. Repeated unresolved neighbor discovery after a probe supports investigating the local segment. An empty cache by itself would be inconclusive. IPv6 uses Neighbor Discovery."
+},
+{
+ title:"IP works, names fail", domain:"DNS", ticket:"Staff can reach an approved test IP, but the same network cannot resolve the service name.",
+ probes:[
+ ["Test numeric connectivity","ping /n 4 192.0.2.25","ping -c 4 192.0.2.25","4 probes sent, 4 replies."],
+ ["Query configured resolver","nslookup portal.example.test","nslookup portal.example.test","Server: 192.168.20.53\nDNS request timed out."],
+ ["Compare lab reference resolver","nslookup portal.example.test 192.168.20.54","dig @192.168.20.54 portal.example.test A","Status: NOERROR\nportal.example.test. 60 IN A 192.0.2.25"]],
+ ask:"Where should you investigate first?", right:"The configured DNS resolver or the network path to it", wrong:["Replace the workstation network adapter immediately","Treat the destination web service as confirmed down"],
+ why:"The numeric probe succeeds and the reference resolver supplies the answer. Investigate the configured resolver or DNS reachability. A timeout does not identify which device is responsible."
+},
+{
+ title:"Why did the hostname change?", domain:"DNS aliases", ticket:"A team sees a different hostname while troubleshooting a website. The handout uses www.weather.gov to illustrate this behavior. This ticket uses fictional records.",
+ probes:[
+ ["Look for a CNAME","nslookup -type=CNAME www.example.test","dig www.example.test CNAME","www.example.test. 300 IN CNAME edge.cdn.example.test."],
+ ["Resolve IPv4 address","nslookup -type=A www.example.test","dig www.example.test A","www.example.test. 300 IN CNAME edge.cdn.example.test.\nedge.cdn.example.test. 60 IN A 192.0.2.25"]],
+ ask:"How should you interpret the result?", right:"The original name is a DNS alias that points to another name", wrong:["The browser has proven an HTTP redirect occurred","The local IPv4 gateway changed"],
+ why:"A CNAME identifies a DNS alias. It says nothing by itself about HTTP redirects or whether the web application is healthy. Public DNS records can change."
+},
+{
+ title:"One hop shows stars", domain:"Path analysis", ticket:"A customer suspects an outage because an intermediate router shows three asterisks.",
+ probes:[
+ ["Trace without reverse lookups","tracert /d 192.0.2.25","traceroute -n -m 12 -w 1 192.0.2.25","1   192.168.20.1   1 ms\n2   * * *\n3   198.51.100.1   14 ms\n4   192.0.2.25     22 ms"],
+ ["Check end-to-end ICMP","ping /n 4 192.0.2.25","ping -c 4 192.0.2.25","4 probes sent, 4 replies."]],
+ ask:"What can you conclude from the trace?", right:"The destination responded, and the silent hop alone does not establish a forwarding fault", wrong:["Hop two dropped all user traffic","Hop two’s DNS zone is corrupt"],
+ why:"A router can forward traffic while limiting or filtering replies to diagnostic probes. Compare later hops and the destination. Windows tracert typically uses ICMP, while macOS traceroute typically defaults to UDP."
+},
+{
+ title:"The call breaks up", domain:"Loss and latency", ticket:"A user reports brief voice dropouts. The help desk wants a bounded sample before escalating.",
+ probes:[
+ ["Sample the destination","ping /n 10 /w 1000 192.0.2.25","ping -c 10 -W 1000 192.0.2.25","10 sent, 8 received, 20% loss\nRTT: 18–142 ms"],
+ ["Compare the local gateway","ping /n 10 192.168.20.1","ping -c 10 192.168.20.1","10 sent, 10 received, 0% loss\nRTT: 1–3 ms"],
+ ["Continuous Windows ping or a bounded Mac sample","ping /t 192.0.2.25  (Ctrl+C stops)","ping -c 20 192.0.2.25  (Ctrl+C stops early)","Simulated sample stopped. Collect observations during the reported symptom."]],
+ ask:"What evidence belongs in the escalation?", right:"Record time, sample size, loss and RTT to both targets, then compare with application data", wrong:["Close the ticket because one reply succeeded","Identify the exact defective router using only the destination ping"],
+ why:"Comparing targets helps narrow where the symptom appears. Ten ICMP probes are a small sample and ICMP handling may differ from voice traffic. On these platforms the displayed timeout examples use milliseconds."
+},
+{
+ title:"IPv4 works while IPv6 stalls", domain:"IPv6", ticket:"A dual-stack service gives users delays. Both A and AAAA records exist, but clients only report success over one address family.",
+ probes:[
+ ["Force IPv4","ping /4 /n 4 portal.example.test","ping -c 4 192.0.2.25","IPv4 192.0.2.25: 4 sent, 4 replies"],
+ ["Test IPv6","ping /6 /n 4 portal.example.test","ping6 -c 4 portal.example.test","IPv6 2001:db8::25: 4 sent, 0 replies"]],
+ ask:"What is the next targeted investigation?", right:"Check IPv6 addressing, route and service reachability separately", wrong:["Replace the IPv4 subnet mask","Conclude the AAAA record is absent"],
+ why:"The tests distinguish address families. Verify IPv6 routing and application connectivity because policy may suppress ICMP echo. The Mac IPv4 example uses the known IPv4 literal."
+},
+{
+ title:"Small packets pass, large packets fail", domain:"MTU", ticket:"A VPN user can send small probes. Transfers stall after connecting through a tunnel.",
+ probes:[
+ ["Probe with 1200 bytes of IPv4 ICMP data and DF","ping /4 /n 4 /f /l 1200 192.0.2.25","ping -D -c 4 -s 1200 192.0.2.25","1200-byte payload: replies received."],
+ ["Probe with 1472 bytes and DF","ping /4 /n 4 /f /l 1472 192.0.2.25","ping -D -c 4 -s 1472 192.0.2.25","1472-byte payload: fragmentation needed (DF set)."]],
+ ask:"Which fault domain is supported by the comparison?", right:"Path MTU or tunnel overhead", wrong:["DNS alias configuration","The application password policy"],
+ why:"The larger packet needs fragmentation. With a typical 20-byte IPv4 header and 8-byte ICMP header, a 1472-byte payload makes a 1500-byte IPv4 packet. Investigate tunnel and path MTU without changing a home router."
+},
+{
+ title:"Traffic takes the VPN route", domain:"Routing", ticket:"After joining a VPN, a workstation sends traffic for an address within 192.0.2.0/24 toward the tunnel. Two routes match.",
+ probes:[
+ ["Read the IPv4 routing table","route print -4","netstat -rn -f inet","Destination       Next hop / interface\n0.0.0.0/0         192.168.20.1 (Wi-Fi)\n192.0.2.0/24      VPN tunnel"]],
+ ask:"Why does traffic to 192.0.2.25 use the tunnel?", right:"The /24 route is the longest matching prefix", wrong:["The default route always wins","ARP chooses routes based on latency"],
+ why:"The /24 is more specific than the default /0. Inspect routes before escalating. The route table helps explain selection, while a reachability test checks what happens after forwarding."
+},
+{
+ title:"The website fails but ping passes", domain:"TCP / application", ticket:"A user reaches the server over ICMP. The HTTPS connection still fails.",
+ probes:[
+ ["Check ICMP","ping /n 4 192.0.2.25","ping -c 4 192.0.2.25","4 sent, 4 received."],
+ ["Test TCP 443","Test-NetConnection 192.0.2.25 -Port 443  (PowerShell)","nc -vz -G 3 192.0.2.25 443","TCP connection refused."],
+ ["Inspect listening socket evidence on server","netstat -ano","netstat -an -p tcp","TCP 127.0.0.1:443 LISTEN\nNo listener on the server's external address in this sample."]],
+ ask:"Which evidence best explains the symptom?", right:"The service is listening only on loopback in the supplied server evidence", wrong:["The ICMP result confirms the HTTPS service is healthy","The workstation cannot resolve the numeric IP address"],
+ why:"A loopback listener is local to the server. A refusal alone could also come from a rejecting policy, so the supplied listening-socket evidence matters. Test TCP first, then TLS and HTTP when the port opens."
+},
+{
+ title:"Which diagnostic tool comes first?", domain:"Host baseline", ticket:"Support has two similar laptops and an old screenshot. You need current configuration for the affected device before drawing conclusions.",
+ probes:[
+ ["Identify the system","hostname","hostname","training-laptop-07"],
+ ["Read command options","ipconfig /?","man ifconfig","Help excerpt: inspect interface addresses and flags. On Windows /all adds DHCP and DNS detail. On macOS use networksetup and scutil for complementary settings."],
+ ["Collect configuration details","ipconfig /all","networksetup -getinfo Wi-Fi  ;  scutil --dns","IPv4: 192.168.20.24/24\nRouter: 192.168.20.1\nResolvers: 192.168.20.53"]],
+ ask:"Which baseline gives a useful starting point for isolating this fault?", right:"Match the affected hostname and active adapter, then verify address, gateway and DNS", wrong:["Use the screenshot from the other device","Renew the lease before identifying the active interface"],
+ why:"A baseline links evidence to the correct device and interface. macOS splits configuration across tools. Linux ifconfig syntax and capabilities differ from Windows ipconfig, even when both show interface addresses."
+}
+];
+const homeTasks = [
+ ["Identify the active interface","ipconfig /all","networksetup -listallhardwareports\nnetworksetup -getinfo Wi-Fi\nscutil --dns","Use the active service name if it is Ethernet or has been renamed. Record the adapter type, whether IPv4 uses DHCP, and whether a router is present. Omit actual addresses."],
+ ["Test the local gateway","ping /n 4 <your gateway IPv4>\narp -a","ping -c 4 <your gateway IPv4>\narp -a","Replace the placeholder without brackets. If no IPv4 gateway is listed, try 127.0.0.1 and explain the difference. Record replies out of four and whether you saw a gateway neighbor entry. Omit addresses and MACs."],
+ ["Compare DNS and HTTPS","nslookup www.weather.gov\ncurl.exe -I --max-time 10 https://www.weather.gov/","dig www.weather.gov A\ncurl -I --max-time 10 https://www.weather.gov/","Record DNS success or error and the HTTP status or error. Explain which layer each result tested. A redirect or other HTTP response still provides application-layer evidence."],
+ ["Interpret a bounded path trace","tracert /d /h 8 /w 500 www.weather.gov","traceroute -n -m 8 -w 1 www.weather.gov","Report whether the destination appeared within eight hops and whether you saw asterisks. Explain why a silent hop alone cannot establish an outage. Omit addresses. Record filtering or a missing tool as an observation."]
+];
+const $ = id => document.getElementById(id);
+const storageKey = "tcpip-challenge-lab-v2";
+const legacyKey = "tcpip-challenge-lab-v1";
+const pointsPerTicket = 2;
+const progressMessages = [
+  "Your help-desk team is glad you’re here!",
+  "Great start! Your coworkers are glad you’re helping out.",
+  "You’re doing amazing. Keep following the evidence!",
+  "Three tickets solved. The team can count on you!",
+  "We’re having fun working through these tickets with you!",
+  "Way to stick with the troubleshooting!",
+  "You’re halfway there. The team appreciates your work!",
+  "Your careful checks are making a difference!",
+  "You’re giving the next technician a head start!",
+  "Three to go. You’ve got momentum!",
+  "Ten down. Your teammates are cheering you on!",
+  "One ticket left. Finish strong!",
+  "You earned it. The help-desk team is glad you’re part of the group!"
+];
+const ticketMessages = [
+  "Nice work spotting the clue in the IPv4 settings!",
+  "What a great solution. You picked the right next step for the lease!",
+  "That was a challenging problem. You found where to look next!",
+  "Great detective work narrowing the DNS problem!",
+  "Nice catch on the DNS alias!",
+  "Good call checking the later hops before escalating!",
+  "Your coworkers will appreciate knowing what evidence to collect!",
+  "You did a great job narrowing the issue to one address family!",
+  "That was a tricky packet-size problem. Well done!",
+  "Great route-table reading. You found the more specific match!",
+  "The team would be lucky to have you full-time after troubleshooting like that!",
+  "You’re doing amazing. That baseline helps the whole team!"
+];
+function progressSummary(solved) {
+  return solved + " of " + cases.length + " tickets solved. " + (progressMessages[solved] ?? "Keep up the good work!");
+}
+const hints = [
+  "Check the IPv4 address range, whether DHCP is enabled, and whether a router was assigned.",
+  "Compare what each action does to the lease and what you should verify afterward.",
+  "Look at how the host learns the MAC address of its local IPv4 gateway.",
+  "Compare the numerical reachability test with both resolver responses.",
+  "Identify the DNS record type that connects the two names.",
+  "Compare the silent hop with the later responses and the destination.",
+  "Consider what a short sample can show and what belongs in an escalation.",
+  "Compare the two address families and identify what the failed probe leaves unresolved.",
+  "Compare payload sizes and pay attention to the Don't Fragment flag.",
+  "Compare the destination prefixes and find the most specific match.",
+  "Check the address where the server is listening.",
+  "Identify the evidence that ties current settings to the affected host."
+];
+function load() {
+  try {
+    const current = localStorage.getItem(storageKey);
+    const data = JSON.parse(current ?? localStorage.getItem(legacyKey));
+    if (!current && data?.answers?.some(answer => answer !== true)) data.finished = null;
+    return data?.answers?.length === cases.length && typeof data.name === "string" ? data : null;
+  } catch { return null; }
+}
+let state = null;
+let active = 0;
+let view = "lab";
+let ranProbe = false;
+let dhcpStage = "";
+let celebrationTimeout;
+function clearCelebration() {
+  clearTimeout(celebrationTimeout);
+  $("celebration").hidden = true;
+  $("celebration").replaceChildren();
+}
+function celebrate(message, complete) {
+  clearCelebration();
+  const layer = $("celebration");
+  const banner = node("div", message, "celebration-message");
+  banner.setAttribute("role", "status");
+  layer.append(banner);
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const bursts = complete ? [[23,25],[75,29],[48,52],[22,66],[77,64]] : [[29,32],[71,43]];
+    const colors = ["#75efd4","#ffdb93","#adc7ff","#fda4c0"];
+    bursts.forEach(([x,y], index) => {
+      for (let ray = 0; ray < 18; ray += 1) {
+        const angle = ray * Math.PI * 2 / 18;
+        const distance = 36 + Math.random() * 60;
+        const spark = node("span", undefined, "spark");
+        spark.setAttribute("aria-hidden", "true");
+        spark.style.setProperty("--x", x + "%");
+        spark.style.setProperty("--y", y + "%");
+        spark.style.setProperty("--dx", Math.cos(angle) * distance + "px");
+        spark.style.setProperty("--dy", Math.sin(angle) * distance + "px");
+        spark.style.setProperty("--color", colors[ray % colors.length]);
+        spark.style.setProperty("--delay", index * 135 + "ms");
+        layer.append(spark);
+      }
+    });
+  }
+  layer.hidden = false;
+  celebrationTimeout = setTimeout(clearCelebration, 2700);
+}
+let previousTick = performance.now();
+let lastInteraction = previousTick;
+function trackTime() {
+  const now = performance.now();
+  if (state && !state.finished && !document.hidden && now - lastInteraction < 120000) {
+    state.usageMs = (state.usageMs || 0) + Math.min(now - previousTick, 5000);
+  }
+  previousTick = now;
+}
+function elapsed() {
+  const seconds = Math.floor((state.usageMs || 0) / 1000);
+  return Math.floor(seconds / 60) + " min " + String(seconds % 60).padStart(2,"0") + " sec";
+}
+setInterval(() => {
+  if (!state || state.finished || document.hidden || $("work").hidden) return;
+  trackTime();
+  save();
+  if (view === "report") $("reportUsage").textContent = "Active lab time: " + elapsed();
+}, 3000);
+for (const event of ["pointerdown","keydown","scroll"]) {
+  document.addEventListener(event, () => { lastInteraction = performance.now(); }, {passive:true});
+}
+document.addEventListener("visibilitychange", () => {
+  previousTick = performance.now();
+  if (state) save();
+});
+const platform = () => state.os === "mac" ? "macOS" : "Windows";
+function save() {
+  try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch { /* Continue in the current tab. */ }
+}
+function start(session) {
+  state = session;
+  state.firstTryStreak = Number.isSafeInteger(state.firstTryStreak) && state.firstTryStreak >= 0 ? state.firstTryStreak : 0;
+  previousTick = lastInteraction = performance.now();
+  const pending = state.answers.findIndex(answer => answer !== true);
+  active = pending === -1 ? 0 : pending;
+  view = pending === -1 ? "report" : "lab";
+  ranProbe = false;
+  dhcpStage = "";
+  save();
+  $("entry").hidden = true;
+  $("work").hidden = false;
+  render();
+  focusView();
+}
+const saved = load();
+$("resume").hidden = !saved;
+$("resume").onclick = () => start(load());
+$("platform").value = /Mac/.test(navigator.platform) ? "mac" : "win";
+$("signup").onsubmit = event => {
+  event.preventDefault();
+  const name = $("name").value.trim();
+  if (!name) { $("name").focus(); return; }
+  start({name, os:$("platform").value, answers:cases.map(() => null), notes:homeTasks.map(() => ""), finished:null, usageMs:0});
+};
+function node(tag, content, className) {
+  const element = document.createElement(tag);
+  if (content !== undefined) element.textContent = content;
+  if (className) element.className = className;
+  return element;
+}
+function focusView() {
+  (view === "lab" ? $("ticketTitle") : $(view).querySelector("h2")).focus();
+}
+function openView(next) {
+  view = next;
+  render();
+  focusView();
+}
+function openTicket(index) {
+  active = index;
+  ranProbe = false;
+  dhcpStage = "";
+  openView("lab");
+}
+function render() {
+  const solved = state.answers.filter(answer => answer === true).length;
+  $("identity").textContent = state.name + " · " + platform();
+  $("score").textContent = solved * pointsPerTicket + " / " + cases.length * pointsPerTicket + " points";
+  $("progress").value = solved;
+  $("progressLabel").textContent = progressSummary(solved);
+  $("switchPlatform").textContent = "Switch to " + (state.os === "mac" ? "Windows" : "macOS");
+  for (const [id, tab] of [["lab","labTab"],["study","studyTab"],["home","homeTab"],["report","reportTab"]]) {
+    $(id).hidden = view !== id;
+    $(tab).setAttribute("aria-pressed", view === id);
+  }
+  if (view === "lab") renderTicket();
+  if (view === "home") renderHome();
+  if (view === "report") {
+    const complete = solved === cases.length;
+    $("reportTitle").textContent = complete ? "Lab complete" : "Lab in progress";
+    $("reportName").textContent = "Student: " + state.name;
+    $("reportScore").textContent = $("score").textContent;
+    $("reportDetails").textContent = progressSummary(solved) + " · " + platform();
+    $("reportUsage").textContent = "Active lab time: " + elapsed();
+    const finishedAt = complete && Number.isFinite(state.finished) ? new Date(state.finished) : null;
+    $("reportTime").hidden = !finishedAt;
+    if (finishedAt) {
+      const timestamp = $("finishedTimestamp");
+      timestamp.dateTime = finishedAt.toISOString();
+      timestamp.textContent = finishedAt.toLocaleString(undefined, {
+        year: "numeric", month: "short", day: "numeric",
+        hour: "numeric", minute: "2-digit", second: "2-digit", timeZoneName: "short"
+      });
+    }
+    $("capture").textContent = complete
+      ? "Capture this panel with your name, score, active lab time, completion status, and finish timestamp visible. Windows: Win + Shift + S. Mac: Shift + Command + 4. Upload the image to the Canvas assignment."
+      : "Solve all " + cases.length + " tickets to generate your completion screenshot.";
+    $("printReport").disabled = !complete;
+  }
+}
+function renderTicket() {
+  const ticket = cases[active];
+  const score = state.answers[active];
+  $("ticketNumber").textContent = "Ticket " + (active + 1) + " / " + cases.length;
+  $("ticketTitle").textContent = ticket.title;
+  $("ticket").textContent = ticket.ticket;
+  $("output").textContent = "Choose a diagnostic command to view evidence.";
+  $("caseList").replaceChildren(...cases.map((item, index) => {
+    const done = state.answers[index] === true ? " ✓" : state.answers[index] === false ? " · Retry" : "";
+    const btn = node("button", (index + 1) + ". " + item.title + done);
+    if (index === active) btn.setAttribute("aria-current", "step");
+    btn.onclick = () => openTicket(index);
+    return btn;
+  }));
+  $("probes").replaceChildren(...ticket.probes.flatMap(([label, win, mac, output], index) => {
+    if (ticket.lease && index === 1 && state.os === "mac") return [];
+    const button = node("button", undefined, "probe");
+    button.append(node("strong", label), node("code", state.os === "mac" ? mac : win));
+    button.onclick = () => {
+      if (ticket.lease && index === 1) dhcpStage = "released";
+      if (ticket.lease && index === 2) dhcpStage = "renewed";
+      let result = output;
+      if (ticket.lease && index === 0 && dhcpStage === "released") result = "IPv4 lease released. No usable IPv4 address or default gateway.";
+      if (ticket.lease && index === 0 && dhcpStage === "renewed") result = ticket.probes[2][3];
+      $("output").textContent = "$ " + (state.os === "mac" ? mac : win) + "\n\n" + result;
+      ranProbe = true;
+      $("submitAnswer").disabled = score === true;
+    };
+    return [button];
+  }));
+  $("ask").textContent = ticket.ask;
+  const choices = ticket.wrong.slice();
+  choices.splice((active * 7 + 1) % 3, 0, ticket.right);
+  $("options").replaceChildren(...choices.map(choice => {
+    const label = node("label", undefined, "option");
+    const radio = node("input");
+    radio.type = "radio";
+    radio.name = "diagnosis";
+    radio.value = choice;
+    radio.required = true;
+    label.append(radio, node("span", choice));
+    return label;
+  }));
+  $("question").disabled = score === true;
+  $("submitAnswer").disabled = score === true || !ranProbe;
+  const finished = state.answers.every(answer => answer === true);
+  $("next").textContent = finished ? "View score" : "Next ticket";
+  $("feedback").hidden = score === null;
+  $("feedback").classList.toggle("incorrect", score === false);
+  $("retry").hidden = score !== false;
+  $("feedback").replaceChildren(...(score === true
+    ? [
+        node("strong", "Correct · +2 points"),
+        node("p", ticketMessages[active]),
+        node("p", "Fault domain: " + ticket.domain + ". " + ticket.right + "."),
+        node("div", ticket.why)
+      ]
+    : score === false
+      ? [node("strong", "Try again for 2 points"), node("div", hints[active])]
+      : []));
+}
+$("answerForm").onsubmit = event => {
+  event.preventDefault();
+  if (!ranProbe || state.answers[active] === true) return;
+  const response = new FormData(event.currentTarget).get("diagnosis");
+  if (!response) return;
+  const evidence = $("output").textContent;
+  trackTime();
+  const firstTry = state.answers[active] === null;
+  const correct = response === cases[active].right;
+  state.answers[active] = correct;
+  state.firstTryStreak = firstTry && correct ? state.firstTryStreak + 1 : 0;
+  const complete = state.answers.every(answer => answer === true);
+  if (complete) state.finished = Date.now();
+  save();
+  render();
+  $("output").textContent = evidence;
+  $("feedback").tabIndex = -1;
+  $("feedback").focus();
+  const milestone = state.firstTryStreak > 0 && state.firstTryStreak % 3 === 0;
+  if (complete || milestone) {
+    const streakMessage = state.firstTryStreak + " first-try solutions in a row!";
+    celebrate(complete ? (milestone ? "Lab complete! " + streakMessage : "Lab complete! Great work, team!") : streakMessage, complete);
+  }
+};
+$("retry").onclick = () => {
+  $("options").querySelector("input").focus();
+};
+$("next").onclick = () => {
+  const next = state.answers.findIndex((answer, index) => index > active && answer !== true);
+  const first = state.answers.findIndex(answer => answer !== true);
+  if (first === -1) openView("report");
+  else openTicket(next === -1 ? first : next);
+};
+function renderHome() {
+  $("homeCards").replaceChildren(...homeTasks.map(([title,win,mac,hint],index) => {
+    const card = node("section",undefined,"card");
+    const label = node("label","Your observation","field");
+    const area = node("textarea");
+    area.maxLength = 1000;
+    area.value = state.notes[index];
+    area.oninput = () => { state.notes[index] = area.value; save(); };
+    label.append(area);
+    card.append(node("h3",(index + 1) + ". " + title),node("pre",state.os === "mac" ? mac : win),node("p",hint),label);
+    return card;
+  }));
+}
+$("labTab").onclick = () => openView("lab");
+$("studyTab").onclick = () => openView("study");
+for (const button of document.querySelectorAll("[data-topic]")) {
+  button.onclick = () => $(button.dataset.topic).querySelector("h3").focus();
+}
+$("homeTab").onclick = () => openView("home");
+$("reportTab").onclick = () => openView("report");
+$("switchPlatform").onclick = () => {
+  state.os = state.os === "mac" ? "win" : "mac";
+  ranProbe = false;
+  dhcpStage = "";
+  save(); render();
+};
+$("downloadNotes").onclick = () => {
+  const notes = homeTasks.map(([title],index) => title + "\n" + (state.notes[index].trim() || "No observation entered.")).join("\n\n");
+  const url = URL.createObjectURL(new Blob([state.name + " · " + platform() + "\nTCP/IP at-home practice\n\n" + notes],{type:"text/plain"}));
+  const link = node("a");
+  link.href = url;
+  link.download = "tcpip-practice-notes.txt";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+};
+$("printReport").onclick = () => window.print();
+$("reset").onclick = () => {
+  if (!confirm("Start a new attempt? This clears the score and notes saved in this browser.")) return;
+  try { localStorage.removeItem(storageKey); localStorage.removeItem(legacyKey); } catch { /* Storage may be unavailable. */ }
+  clearCelebration();
+  state = null;
+  $("work").hidden = true;
+  $("entry").hidden = false;
+  $("resume").hidden = true;
+  $("name").focus();
+};
+</script>
+</body></html>
