@@ -1,4 +1,4 @@
-# TCP/IP Challenge Lab
+# TCP/IP Challenge Lab v7
 
 ## Run locally
 
@@ -65,3 +65,7 @@ Silent fireworks play at each multiple of three consecutive first-try solutions 
 ## Version 5 finish timestamp
 
 The completion panel shows the recorded finish date, time to the second, and the browser’s local time zone. Reopening a completed attempt keeps its original finish time.
+
+## Linux command path
+
+Select Linux before starting or cycle platforms in the lab. All 12 tickets, the Study Guide, and the at-home exercises include Linux examples. The DHCP release and request examples assume an ISC dhclient-managed lab interface and run as simulations. Linux students can use their desktop screenshot tool for the Canvas upload.
